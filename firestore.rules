@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function valida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['propietario', 'convocatoria', 'correo', 'datos', 'enviadoEn'])
+        && d.propietario == request.auth.uid
+        && d.convocatoria is string && d.convocatoria.size() == 4
+        && d.correo is string && d.correo.matches('^[^@ ]+@universidadeuropea[.]es$')
+        && d.datos is map
+        && d.datos.keys().hasAll(['persona', 'vinculos', 'tramos', 'palabras', 'pares'])
+        && d.datos.persona is map
+        && d.datos.persona.correo == d.correo
+        && d.datos.vinculos is list && d.datos.vinculos.size() <= 60
+        && d.datos.tramos is list && d.datos.tramos.size() >= 1 && d.datos.tramos.size() <= 6
+        && d.datos.palabras is string && d.datos.palabras.size() <= 300
+        && d.enviadoEn == request.time;
+    }
+
+    // El profesorado crea su solicitud y solo puede corregir la propia.
+    // Nadie ve las de los demás: leer la lista completa está reservado a la Coordinación.
+    match /solicitudes/{id} {
+      allow create: if request.auth != null && id.size() == 20 && valida();
+      allow update: if request.auth != null && resource.data.propietario == request.auth.uid && valida();
+      allow read, delete: if esAdmin();
+    }
+
+    // Las cuentas con acceso al panel se añaden a mano desde la consola de Firebase.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
