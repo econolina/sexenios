@@ -9,10 +9,10 @@ SX.config = {
         Mientras apiKey esté vacío, la aplicación funciona en modo de prueba:
         guarda todo solo en el navegador de quien la abre. */
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    appId: ""
+    apiKey: "AIzaSyA_XSB4RmZc6bEIKgHRKAp0exFa6CLs5Cg",
+    authDomain: "sexeniosuev.firebaseapp.com",
+    projectId: "sexeniosuev",
+    appId: "1:363009066669:web:2a365144f99ce600212824"
   },
 
   /* 2. Datos de la convocatoria */
